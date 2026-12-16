@@ -180,7 +180,7 @@
 <header>
   <h1><em>Kris</em> Collage</h1>
   <span>相片拼貼 · 原畫質輸出</span>
-  <span class="ver">Kris20261216_v1</span>
+  <span class="ver">Kris20261216_v2</span>
 </header>
 
 <div class="layout">
@@ -500,6 +500,8 @@
       return;
     }
     let cur = img, cx = sx, cy = sy, cw = sw, ch = sh;
+    // iOS keeps canvas backing stores until GC, so free each step right away
+    const free = c => { if (c !== img) { c.width = 0; c.height = 0; } };
     while (cw * 0.5 > dw) {
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(cw / 2));
@@ -508,9 +510,11 @@
       cc.imageSmoothingEnabled = true;
       cc.imageSmoothingQuality = 'high';
       cc.drawImage(cur, cx, cy, cw, ch, 0, 0, c.width, c.height);
+      free(cur);
       cur = c; cx = 0; cy = 0; cw = c.width; ch = c.height;
     }
     ctx.drawImage(cur, cx, cy, cw, ch, dx, dy, dw, dh);
+    free(cur);
   }
 
   // drawImageHQ with the source rect clamped to the image bounds
@@ -923,7 +927,7 @@
     else if (n === 1) txt = '至少需要 2 張照片';
     else if (n) txt = `${n} 張照片 · 30 個鏡頭 · 8.13 秒`;
     resinfo.textContent = txt;
-    document.getElementById('reelCount').textContent = n ? `已選 ${n} / ${REEL_MAX} 張，點擊可再加` : '建議 30 張，可一次全選';
+    document.getElementById('reelCount').textContent = reel.loading ? `讀取中…剩 ${reel.loading} 張` : n ? `已選 ${n} / ${REEL_MAX} 張，點擊可再加` : '建議 30 張，可一次全選';
     document.getElementById('reelMake').disabled = reel.busy || reel.loading > 0 || n < 2;
     const cur = n ? reelShotAt(reel.frame) % n : -1;
     if (cur !== reel.shown) {
@@ -966,7 +970,6 @@
     try {
       const img = new Image();
       await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('無法讀取 ' + file.name)); img.src = url; });
-      if (img.decode) await img.decode().catch(() => {});
       return { img, release() { img.src = ''; URL.revokeObjectURL(url); } };
     } catch (e) { URL.revokeObjectURL(url); throw e; }
   }
@@ -985,11 +988,15 @@
         const small = document.createElement('canvas');
         small.width = Math.max(1, Math.round(img.naturalWidth * k));
         small.height = Math.max(1, Math.round(img.naturalHeight * k));
-        drawImageHQ(small.getContext('2d'), img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, small.width, small.height);
+        // one direct draw: no full-size intermediate canvases while loading many photos
+        const sc = small.getContext('2d');
+        sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = 'high';
+        sc.drawImage(img, 0, 0, small.width, small.height);
         release();
         reel.items.push({ file, small, panX: 0.5, panY: 0.5 });
       } catch (e) { bad.push(file.name); }
       reel.loading--; schedule();
+      await new Promise(r => setTimeout(r, 30));   // let the browser repaint and reclaim memory
     }
     reelThumbs(); reel.frame = 0; reelPlay(); schedule();
     const msg = [];
