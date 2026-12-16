@@ -159,13 +159,28 @@
   #saveOverlay img { max-width: 92%; max-height: 68vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
   #saveOverlay .tip { color: #fff; font-size: 14.5px; text-align: center; line-height: 1.6; }
   #saveOverlay button { flex: 0 0 auto; padding: 10px 28px; }
+  #reelOverlay {
+    display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.9);
+    flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px;
+  }
+  #reelOverlay video { max-width: 92%; max-height: 70vh; border-radius: 8px; background: #000; }
+  #reelOverlay .tip { color: #fff; font-size: 14px; text-align: center; line-height: 1.6; }
+  #reelOverlay .btn { flex: 0 0 auto; padding: 11px 26px; }
+  #reelThumbs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0; }
+  .rth { position: relative; aspect-ratio: 9/16; border-radius: 5px; overflow: hidden; cursor: pointer; border: 1.5px solid transparent; }
+  .rth.on { border-color: var(--accent); }
+  .rth canvas { width: 100%; height: 100%; display: block; }
+  .rth button {
+    position: absolute; top: 0; right: 0; width: 24px; height: 24px; border: none;
+    background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 1; cursor: pointer;
+  }
 </style>
 </head>
 <body>
 <header>
   <h1><em>Kris</em> Collage</h1>
   <span>相片拼貼 · 原畫質輸出</span>
-  <span class="ver">Kris20260702_v7</span>
+  <span class="ver">Kris20261216_v1</span>
 </header>
 
 <div class="layout">
@@ -186,10 +201,11 @@
           <button data-mode="standout">People Standouts</button>
           <button data-mode="seetake">What I See</button>
           <button data-mode="faceswap">Face Swap</button>
+          <button data-mode="reel">Fast Cut 影片</button>
           <button data-mode="single">單圖</button>
         </div>
       </div>
-      <div class="row">
+      <div class="row" id="rowRatio">
         <label>比例</label>
         <div class="seg" id="ratioSeg">
           <button data-ratio="auto">原圖</button>
@@ -240,6 +256,17 @@
           <input type="file" accept="image/*" data-slot="faceSrc">
           <span class="lbl">來源臉</span><span class="hint">要換上去的臉</span>
         </label>
+      </div>
+      <div id="reelPhotos" style="display:none">
+        <label class="upl">
+          <input type="file" accept="image/*" multiple id="reelInput">
+          <span class="lbl">選擇多張照片</span><span class="hint" id="reelCount">建議 30 張，可一次全選</span>
+        </label>
+        <div id="reelThumbs"></div>
+        <div class="btns" id="reelTools" style="display:none">
+          <button type="button" class="btn ghost" id="reelShuffle" style="padding:8px;font-size:13px">隨機排序</button>
+          <button type="button" class="btn ghost" id="reelClear" style="padding:8px;font-size:13px">全部清除</button>
+        </div>
       </div>
       <div class="row" id="rowInsetSize" style="margin-top:10px">
         <label>小圖大小</label>
@@ -295,16 +322,34 @@
         <div class="row"><label>下方文字</label><input type="text" id="txtTake" value="What I take"></div>
         <div class="row"><label>文字大小</label><input type="range" id="seeSize" min="0.03" max="0.09" step="0.002" value="0.055"></div>
       </div>
+      <div id="textGroupReel" style="display:none">
+        <div class="row"><label>前段文字</label><input type="text" id="txtReelA" value="this is"></div>
+        <div class="row"><label>後段文字</label><input type="text" id="txtReelB" value="PARIS"></div>
+        <div class="row"><label>文字大小</label><input type="range" id="reelSize" min="0.03" max="0.16" step="0.002" value="0.046"></div>
+      </div>
       <div class="note">留空即可隱藏該行文字。</div>
     </div>
 
     <div class="card">
       <h2>輸出</h2>
+      <div id="reelExport" style="display:none">
+        <div class="row">
+          <label>解析度</label>
+          <div class="seg" id="reelResSeg">
+            <button data-w="1440" class="active">1440×2560</button>
+            <button data-w="1080">1080×1920</button>
+          </div>
+        </div>
+        <div class="btns"><button class="btn primary" id="reelMake" disabled>製作影片</button></div>
+        <div class="note">輸出 MP4（H.264、30fps、8.13 秒、無聲）。每張都從原始照片重新繪製，全程在你的裝置上處理，照片不會上傳。音樂請在 Instagram 發佈時加上。</div>
+      </div>
+      <div id="photoExport">
       <div class="btns">
         <button class="btn primary" id="dlJpg" disabled>儲存 JPEG</button>
         <button class="btn ghost" id="dlPng" disabled>儲存 PNG（無損）</button>
       </div>
       <div class="note">輸出解析度以背景原圖的像素為準，畫質不打折。手機上會開啟分享面板，選「儲存影像」即可直接存進相簿；電腦上則直接下載檔案。</div>
+      </div>
     </div>
   </div>
 </div>
@@ -313,6 +358,15 @@
   <img id="saveImg" alt="collage">
   <div class="tip">長按上方圖片 → 「加入照片」即可儲存到相簿</div>
   <button class="btn ghost" id="saveClose">關閉</button>
+</div>
+
+<div id="reelOverlay">
+  <video id="reelVideo" controls playsinline loop muted></video>
+  <div class="tip" id="reelTip"></div>
+  <div class="btns">
+    <button class="btn primary" id="reelSave">儲存影片</button>
+    <button class="btn ghost" id="reelClose">關閉</button>
+  </div>
 </div>
 
 <script>
@@ -335,6 +389,7 @@
     text: {
       sub: '秋色に包まれた', title: 'Japan Gold Film', label: 'JAPAN VOL.2', y: 0.49, titleSize: 0.078,
       see: 'What I see ...', take: 'What I take', seeSize: 0.055,
+      reelA: 'this is', reelB: 'PARIS', reelSize: 0.046,
     },
     slots: {
       bgTop:       { img: null, panX: 0.5, panY: 0.5 },
@@ -366,6 +421,7 @@
   }
   // effective canvas ratio (height / width)
   function getRatio() {
+    if (state.mode === 'reel') return 16 / 9;
     if (state.ratioMode === 'auto') {
       const img = autoRatioImg();
       if (img) return img.naturalHeight / img.naturalWidth;
@@ -807,6 +863,253 @@
     swapTimer = setTimeout(computeFaceSwap, 120);
   }
 
+  // ---------- Fast Cut reel (photos -> MP4) ----------
+
+  // first frame of each shot at 30fps: rapid ~0.1s cuts easing into ~0.5s holds
+  const REEL_FPS = 30, REEL_FRAMES = 244;
+  const REEL_STARTS = [0,3,6,9,13,16,19,22,25,28,31,34,38,41,44,47,51,57,63,72,82,95,111,127,141,157,175,191,207,221];
+  const REEL_TEXT_SWITCH = 127;   // frame where the first caption becomes the second
+  const REEL_MAX = REEL_STARTS.length;
+  const reel = { items: [], frame: 0, playing: false, t0: 0, width: 1440, busy: false, loading: 0, blob: null, shown: -1 };
+
+  function reelShotAt(frame) {
+    let i = REEL_STARTS.length - 1;
+    while (i > 0 && REEL_STARTS[i] > frame) i--;
+    return i;
+  }
+
+  function drawReelFrame(ctx, W, H, src, item, frame) {
+    ctx.fillStyle = '#1d1d24';
+    ctx.fillRect(0, 0, W, H);
+    if (!src) {
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = `${Math.round(W * 0.045)}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('選擇多張照片開始', W / 2, H / 2);
+      return;
+    }
+    const c = coverCrop(src, W, H, item.panX, item.panY);
+    drawImageHQ(ctx, src, c.sx, c.sy, c.sw, c.sh, 0, 0, W, H);
+    const txt = frame < REEL_TEXT_SWITCH ? state.text.reelA : state.text.reelB;
+    if (!txt) return;
+    ctx.save();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `600 ${W * state.text.reelSize}px "Montserrat", "PingFang TC", "Noto Sans TC", sans-serif`;
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = W * 0.008;
+    ctx.fillText(txt, W / 2, H / 2, W * 0.92);
+    ctx.restore();
+  }
+
+  function reelPlay() {
+    if (reel.playing || !reel.items.length || state.mode !== 'reel') return;
+    reel.playing = true;
+    reel.t0 = performance.now() - reel.frame / REEL_FPS * 1000;
+    requestAnimationFrame(reelTick);
+  }
+  function reelPause() { reel.playing = false; }
+  function reelTick(now) {
+    if (!reel.playing || state.mode !== 'reel' || !reel.items.length) { reel.playing = false; return; }
+    const f = Math.floor(Math.max(0, now - reel.t0) / 1000 * REEL_FPS) % REEL_FRAMES;
+    if (f !== reel.frame) { reel.frame = f; schedule(); }
+    requestAnimationFrame(reelTick);
+  }
+
+  function updateReelInfo() {
+    const n = reel.items.length;
+    let txt = '尚未選擇照片';
+    if (reel.loading) txt = `讀取照片中…剩 ${reel.loading} 張`;
+    else if (n === 1) txt = '至少需要 2 張照片';
+    else if (n) txt = `${n} 張照片 · 30 個鏡頭 · 8.13 秒`;
+    resinfo.textContent = txt;
+    document.getElementById('reelCount').textContent = n ? `已選 ${n} / ${REEL_MAX} 張，點擊可再加` : '建議 30 張，可一次全選';
+    document.getElementById('reelMake').disabled = reel.busy || reel.loading > 0 || n < 2;
+    const cur = n ? reelShotAt(reel.frame) % n : -1;
+    if (cur !== reel.shown) {
+      reel.shown = cur;
+      [...document.getElementById('reelThumbs').children].forEach((el, i) => el.classList.toggle('on', i === cur));
+    }
+  }
+
+  function reelThumbs() {
+    const box = document.getElementById('reelThumbs');
+    box.textContent = '';
+    reel.shown = -1;
+    document.getElementById('reelTools').style.display = reel.items.length ? '' : 'none';
+    reel.items.forEach((it, i) => {
+      const d = document.createElement('div'); d.className = 'rth';
+      const c = document.createElement('canvas'); c.width = 90; c.height = 160;
+      const k = coverCrop(it.small, 90, 160, it.panX, it.panY);
+      drawImageHQ(c.getContext('2d'), it.small, k.sx, k.sy, k.sw, k.sh, 0, 0, 90, 160);
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×';
+      x.setAttribute('aria-label', `移除第 ${i + 1} 張`);
+      x.addEventListener('click', e => {
+        e.stopPropagation();
+        reel.items.splice(reel.items.indexOf(it), 1);
+        reelThumbs(); schedule();
+      });
+      d.addEventListener('click', () => {
+        reelPause();
+        // prefer the longest shot that uses this photo
+        for (let s = REEL_STARTS.length - 1; s >= 0; s--) {
+          if (s % reel.items.length === i) { reel.frame = REEL_STARTS[s]; break; }
+        }
+        schedule();
+      });
+      d.append(c, x); box.append(d);
+    });
+  }
+
+  async function reelLoadImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('無法讀取 ' + file.name)); img.src = url; });
+      if (img.decode) await img.decode().catch(() => {});
+      return { img, release() { img.src = ''; URL.revokeObjectURL(url); } };
+    } catch (e) { URL.revokeObjectURL(url); throw e; }
+  }
+
+  // keep only a small copy in memory; the original file is re-read at export time
+  async function reelAdd(files) {
+    files = [...files];
+    const room = REEL_MAX - reel.items.length - reel.loading;
+    const take = files.slice(0, Math.max(0, room));
+    const bad = [];
+    reel.loading += take.length; schedule();
+    for (const file of take) {
+      try {
+        const { img, release } = await reelLoadImage(file);
+        const k = Math.min(1, Math.max(405 / img.naturalWidth, 720 / img.naturalHeight));
+        const small = document.createElement('canvas');
+        small.width = Math.max(1, Math.round(img.naturalWidth * k));
+        small.height = Math.max(1, Math.round(img.naturalHeight * k));
+        drawImageHQ(small.getContext('2d'), img, 0, 0, img.naturalWidth, img.naturalHeight, 0, 0, small.width, small.height);
+        release();
+        reel.items.push({ file, small, panX: 0.5, panY: 0.5 });
+      } catch (e) { bad.push(file.name); }
+      reel.loading--; schedule();
+    }
+    reelThumbs(); reel.frame = 0; reelPlay(); schedule();
+    const msg = [];
+    if (files.length > take.length) msg.push(`最多使用 ${REEL_MAX} 張，多出的 ${files.length - take.length} 張沒有加入。`);
+    if (bad.length) msg.push(`這些檔案無法讀取：${bad.join('、')}`);
+    if (msg.length) alert(msg.join('\n'));
+  }
+
+  async function reelEncoderConfig(wanted) {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+    const widths = wanted === 1440 ? [1440, 1080] : [1080];
+    for (const w of widths) {
+      const codecs = w === 1440 ? ['avc1.640033', 'avc1.640032', 'avc1.4d0033'] : ['avc1.64002a', 'avc1.640028', 'avc1.4d002a', 'avc1.42002a'];
+      for (const codec of codecs) {
+        const cfg = { codec, width: w, height: w * 16 / 9, framerate: REEL_FPS, bitrate: w === 1440 ? 35e6 : 20e6 };
+        try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
+      }
+    }
+    return null;
+  }
+
+  async function makeReel(onProgress) {
+    const cfg = await reelEncoderConfig(reel.width);
+    if (!cfg) throw new Error('這個瀏覽器不支援影片編碼，請更新到 iOS 16.4 以上，或改用最新版 Chrome / Safari');
+    const items = reel.items.slice();
+    const { Muxer, ArrayBufferTarget } = await import('./vendor/mp4-muxer.mjs');
+    await document.fonts.load('600 40px "Montserrat"').catch(() => {});
+    const muxer = new Muxer({
+      target: new ArrayBufferTarget(), fastStart: 'in-memory',
+      video: { codec: 'avc', width: cfg.width, height: cfg.height, frameRate: REEL_FPS },
+    });
+    let failed = null;
+    const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { failed = e; } });
+    try {
+      enc.configure(cfg);
+      const canvas = document.createElement('canvas');
+      canvas.width = cfg.width; canvas.height = cfg.height;
+      const ctx = canvas.getContext('2d');
+      for (let s = 0; s < REEL_STARTS.length; s++) {
+        const item = items[s % items.length];
+        const start = REEL_STARTS[s], end = s + 1 < REEL_STARTS.length ? REEL_STARTS[s + 1] : REEL_FRAMES;
+        const { img, release } = await reelLoadImage(item.file);
+        drawReelFrame(ctx, cfg.width, cfg.height, img, item, start);
+        release();
+        for (let f = start; f < end; f++) {
+          while (enc.encodeQueueSize > 4 && !failed) await new Promise(r => setTimeout(r, 4));
+          if (failed) throw failed;
+          const frame = new VideoFrame(canvas, { timestamp: Math.round(f * 1e6 / REEL_FPS), duration: Math.round(1e6 / REEL_FPS) });
+          enc.encode(frame, { keyFrame: f === start });   // clean key frame on every cut
+          frame.close();
+        }
+        onProgress(Math.round((s + 1) / REEL_STARTS.length * 100));
+      }
+      await enc.flush();
+      if (failed) throw failed;
+      muxer.finalize();
+    } finally { if (enc.state !== 'closed') enc.close(); }
+    return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), width: cfg.width, height: cfg.height };
+  }
+
+  function initReel() {
+    const $ = id => document.getElementById(id);
+    $('reelInput').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) reelAdd(f); });
+    $('reelShuffle').addEventListener('click', () => {
+      const a = reel.items;
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      reelThumbs(); reel.playing = false; reel.frame = 0; schedule(); setTimeout(reelPlay, 50);
+    });
+    $('reelClear').addEventListener('click', () => { reel.items = []; reel.frame = 0; reelThumbs(); schedule(); });
+    segWire('reelResSeg', d => { reel.width = parseInt(d.w, 10); });
+    wire('txtReelA', v => state.text.reelA = v);
+    wire('txtReelB', v => state.text.reelB = v);
+    wire('reelSize', v => state.text.reelSize = parseFloat(v));
+
+    const closeReel = () => {
+      const v = $('reelVideo');
+      $('reelOverlay').style.display = 'none';
+      v.pause();
+      if (v.src) { URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }
+      reel.blob = null;
+    };
+    $('reelClose').addEventListener('click', closeReel);
+
+    $('reelMake').addEventListener('click', async () => {
+      if (reel.busy) return;
+      const btn = $('reelMake');
+      reel.busy = true; btn.disabled = true; btn.textContent = '製作中… 0%';
+      reelPause();
+      try {
+        const out = await makeReel(p => { btn.textContent = `製作中… ${p}%`; });
+        reel.blob = out.blob;
+        const v = $('reelVideo');
+        v.src = URL.createObjectURL(out.blob);
+        $('reelTip').textContent = `${out.width}×${out.height} · ${(out.blob.size / 1048576).toFixed(1)} MB`
+          + (out.width < reel.width ? '（此裝置不支援 1440，已改用 1080）' : '')
+          + (isMobile ? '　按「儲存影片」後選「儲存影片」存進相簿' : '');
+        $('reelOverlay').style.display = 'flex';
+        v.play().catch(() => {});
+      } catch (e) { alert('影片製作失敗：' + (e.message || e)); }
+      reel.busy = false; btn.textContent = '製作影片'; schedule();
+    });
+
+    // separate tap: iOS only opens the share sheet directly from a user gesture
+    $('reelSave').addEventListener('click', async () => {
+      if (!reel.blob) return;
+      const name = `kris_fastcut_${Date.now()}.mp4`;
+      if (isMobile && navigator.canShare) {
+        const file = new File([reel.blob], name, { type: 'video/mp4' });
+        if (navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); return; }
+          catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+      }
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(reel.blob);
+      a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+  }
+
   // ---------- rendering ----------
 
   function render(canvas, W, opts) {
@@ -816,6 +1119,12 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
+
+    if (state.mode === 'reel') {
+      const it = reel.items.length ? reel.items[reelShotAt(reel.frame) % reel.items.length] : null;
+      drawReelFrame(ctx, W, H, it && it.small, it, reel.frame);
+      return;
+    }
 
     const placeholderText = {
       bgTop: state.mode === 'double' ? '↑ 上傳上方照片' : '↑ 上傳背景照片',
@@ -1016,6 +1325,7 @@
   }
 
   function updateResInfo() {
+    if (state.mode === 'reel') { updateReelInfo(); return; }
     const hasBg = activeBgSlots().some(s => state.slots[s].img);
     const w = exportWidth();
     const h = Math.round(w * getRatio());
@@ -1117,7 +1427,7 @@
   }
   window._setImage = setImage; // exposed for automated testing
 
-  document.querySelectorAll('.upl input[type=file]').forEach(inp => {
+  document.querySelectorAll('.upl input[data-slot]').forEach(inp => {
     inp.addEventListener('change', () => {
       const file = inp.files && inp.files[0];
       if (!file) return;
@@ -1133,7 +1443,7 @@
   function applyModeUI() {
     const m = state.mode;
     const show = (id, on) => document.getElementById(id).style.display = on ? '' : 'none';
-    show('upl-bgTop', m !== 'standout' && m !== 'seetake');
+    show('upl-bgTop', m === 'double' || m === 'single');
     show('upl-bgBottom', m === 'double');
     show('upl-insetSingle', m === 'single');
     show('upl-stripLeft', m === 'standout');
@@ -1142,16 +1452,22 @@
     show('upl-seeImg', m === 'seetake');
     show('upl-faceBase', m === 'faceswap');
     show('upl-faceSrc', m === 'faceswap');
-    show('rowInsetSize', m !== 'standout' && m !== 'seetake' && m !== 'faceswap');
+    show('rowInsetSize', m === 'double' || m === 'single');
     show('rowAspect', m === 'double');
-    show('rowShadow', m !== 'standout' && m !== 'seetake' && m !== 'faceswap');
+    show('rowShadow', m === 'double' || m === 'single');
     show('rowFeather', m === 'standout');
     show('rowFrameColor', m === 'seetake');
     show('rowFrameWidth', m === 'seetake');
     show('rowSwapFeather', m === 'faceswap');
     show('rowSwapColor', m === 'faceswap');
     show('rowSwapDemo', m === 'faceswap');
-    show('textGroupDefault', m !== 'seetake' && m !== 'faceswap');
+    show('textGroupDefault', m !== 'seetake' && m !== 'faceswap' && m !== 'reel');
+    show('textGroupReel', m === 'reel');
+    show('reelPhotos', m === 'reel');
+    show('reelExport', m === 'reel');
+    show('photoExport', m !== 'reel');
+    show('rowRatio', m !== 'reel');
+    show('uploadsGrid', m !== 'reel');
     show('textGroupSee', m === 'seetake');
     document.getElementById('uploadsGrid').classList.toggle('three', m === 'standout');
     document.querySelector('#upl-bgTop .lbl').textContent = m === 'double' ? '上方照片' : '背景照片';
@@ -1163,6 +1479,7 @@
       standout: 'People Standouts：三張直圖並排，中間照片的人物會自動去背、跳出直條疊在左右兩張圖上。人物偵測在你的裝置上進行，照片不會上傳。直接在預覽圖上<b>拖曳</b>任一格調整取景。',
       seetake: 'What I See / What I Take：上傳一張照片，用手<b>拖曳黃色框</b>移動位置、拉<b>四角</b>縮放，框住你想「拍下」的部分。框外拖曳可調整照片取景。框線預設國家地理黃，可自訂顏色。',
       faceswap: 'Face Swap：上傳「原圖」（要被換臉的照片）與「來源臉」（要換上去的臉），系統會在你的裝置上偵測兩張臉的特徵點、變形對位融合，輸出維持原圖解析度。照片不會上傳。<b>適合清晰正面、角度接近的臉</b>；側臉或遮擋效果有限。請確保你擁有照片並取得當事人同意。',
+      reel: 'Fast Cut：選好照片就會自動剪成 30 個鏡頭的快剪影片，前段約每 0.1 秒換一張，後段放慢。<b>30 張最剛好</b>；不足會依序重複使用（14 張以上，慢速段就不會重複），最少 2 張。<b>點預覽</b>可播放／暫停，<b>拖曳預覽</b>可調整那張照片的取景，點縮圖可跳到該張。',
       single: '單圖模式：一張背景照片加一張自選小圖。直接在預覽圖上<b>拖曳</b>：拖小圖移動位置，拖背景調整取景。',
     }[m];
   }
@@ -1176,7 +1493,7 @@
       schedule();
     }));
   }
-  segWire('modeSeg', d => { state.mode = d.mode; applyModeUI(); });
+  segWire('modeSeg', d => { state.mode = d.mode; applyModeUI(); if (d.mode === 'reel') reelPlay(); else reelPause(); });
   segWire('ratioSeg', d => {
     if (d.ratio === 'auto') { state.ratioMode = 'auto'; }
     else { state.ratioMode = 'fixed'; state.ratio = parseFloat(d.ratio); }
@@ -1286,6 +1603,14 @@
   preview.addEventListener('pointerdown', e => {
     e.preventDefault();
     const p = pointerFrac(e);
+    if (state.mode === 'reel') {
+      if (!reel.items.length) return;
+      drag = { kind: 'reel', x0: e.clientX, y0: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: false, wasPlaying: reel.playing };
+      reelPause();
+      drag.item = reel.items[reelShotAt(reel.frame) % reel.items.length];
+      preview.setPointerCapture(e.pointerId);
+      return;
+    }
     if (state.mode === 'seetake') {
       const fh = hitFrame(p);
       if (fh) {
@@ -1309,6 +1634,19 @@
 
   preview.addEventListener('pointermove', e => {
     if (!drag) return;
+    if (drag.kind === 'reel') {
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      drag.moved = true;
+      const it = drag.item, rect = preview.getBoundingClientRect();
+      const c = coverCrop(it.small, rect.width, rect.height, it.panX, it.panY);
+      const slackX = it.small.width - c.sw, slackY = it.small.height - c.sh;
+      const clamp = v => Math.min(1, Math.max(0, v));
+      if (slackX > 1) it.panX = clamp(it.panX - (e.clientX - drag.lastX) / c.scale / slackX);
+      if (slackY > 1) it.panY = clamp(it.panY - (e.clientY - drag.lastY) / c.scale / slackY);
+      drag.lastX = e.clientX; drag.lastY = e.clientY;
+      schedule();
+      return;
+    }
     if (drag.kind === 'frameMove' || drag.kind === 'frameResize') {
       const p = pointerFrac(e);
       const f = state.frame;
@@ -1354,7 +1692,13 @@
     schedule();
   });
 
-  const endDrag = () => { drag = null; };
+  const endDrag = () => {
+    if (drag && drag.kind === 'reel') {
+      if (drag.moved) reelThumbs();
+      else if (!drag.wasPlaying) reelPlay();
+    }
+    drag = null;
+  };
   preview.addEventListener('pointerup', endDrag);
   preview.addEventListener('pointercancel', endDrag);
 
@@ -1362,6 +1706,7 @@
 
   window.addEventListener('resize', schedule);
 
+  initReel();
   applyModeUI();
   schedule();
   if (document.fonts && document.fonts.ready) {
