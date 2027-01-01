@@ -5,3 +5,5 @@
 Live: https://jellyfish1456.github.io/kris_collage/
 
 「Fast Cut 影片」模式會把多張照片（建議 30 張）自動剪成 8 秒的 9:16 快剪 MP4，全程在瀏覽器內編碼（WebCodecs），照片不會上傳。MP4 封裝使用 [mp4-muxer](https://github.com/Vanilagy/mp4-muxer)（MIT，見 `vendor/`）。
+
+「Year in Review」模式仿年度回顧輪播貼文：一次選最多 20 張照片，第一張做成封面（年份翻頁字），其餘依照片方向自動套用白底、細框或滿版版型，可逐頁加說明文字，輸出一組同尺寸 JPEG。

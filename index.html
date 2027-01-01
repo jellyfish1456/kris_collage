@@ -6,7 +6,7 @@
 <title>Kris Collage — 相片拼貼</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500;1,600&family=Noto+Serif+JP:wght@400;500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,500;1,600&family=Noto+Serif+JP:wght@400;500&family=Montserrat:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #101014;
@@ -169,6 +169,14 @@
   #reelThumbs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0; }
   .rth { position: relative; aspect-ratio: 9/16; border-radius: 5px; overflow: hidden; cursor: pointer; border: 1.5px solid transparent; }
   .rth.on { border-color: var(--accent); }
+  #yirThumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+  #yirThumbs .rth { aspect-ratio: auto; }
+  #yirEditor { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 10px; }
+  #yirEditor h3 { font-size: 13px; margin: 0 0 8px; color: var(--text); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  #yirEditor h3 .mv { display: flex; gap: 6px; }
+  #yirEditor h3 .mv button { padding: 4px 10px; font-size: 12px; }
+  #yirCaption { flex: 1; min-height: 52px; resize: vertical; font: inherit; font-size: 14px; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; }
+  .yseg button { padding: 6px 9px; font-size: 12px; }
   .rth canvas { width: 100%; height: 100%; display: block; }
   .rth button {
     position: absolute; top: 0; right: 0; width: 24px; height: 24px; border: none;
@@ -180,7 +188,7 @@
 <header>
   <h1><em>Kris</em> Collage</h1>
   <span>相片拼貼 · 原畫質輸出</span>
-  <span class="ver">Kris20261216_v2</span>
+  <span class="ver">Kris20270101_v1</span>
 </header>
 
 <div class="layout">
@@ -202,6 +210,7 @@
           <button data-mode="seetake">What I See</button>
           <button data-mode="faceswap">Face Swap</button>
           <button data-mode="reel">Fast Cut 影片</button>
+          <button data-mode="yir">Year in Review</button>
           <button data-mode="single">單圖</button>
         </div>
       </div>
@@ -266,6 +275,64 @@
         <div class="btns" id="reelTools" style="display:none">
           <button type="button" class="btn ghost" id="reelShuffle" style="padding:8px;font-size:13px">隨機排序</button>
           <button type="button" class="btn ghost" id="reelClear" style="padding:8px;font-size:13px">全部清除</button>
+        </div>
+      </div>
+      <div id="yirPhotos" style="display:none">
+        <label class="upl">
+          <input type="file" accept="image/*" multiple id="yirInput">
+          <span class="lbl">選擇多張照片</span><span class="hint" id="yirCount">最多 20 張，第一張當封面</span>
+        </label>
+        <div class="row" style="margin-top:10px">
+          <label>比例</label>
+          <div class="seg yseg" id="yirRatioSeg">
+            <button data-r="1.3333" class="active">3:4</button>
+            <button data-r="1.25">4:5</button>
+          </div>
+        </div>
+        <div id="yirThumbs"></div>
+        <div id="yirEditor" style="display:none">
+          <h3><span id="yirPageTitle">第 1 頁</span>
+            <span class="mv">
+              <button type="button" class="btn ghost" id="yirLeft" aria-label="往前移">◀</button>
+              <button type="button" class="btn ghost" id="yirRight" aria-label="往後移">▶</button>
+            </span>
+          </h3>
+          <div id="yirCoverFields">
+            <div class="row"><label>上方文字</label><input type="text" id="yirTitle" value="Moments from"></div>
+            <div class="row"><label>年份</label>
+              <input type="text" id="yirFrom" value="2026" inputmode="numeric" style="min-width:0">
+              <span style="flex:0 0 auto;color:var(--muted)">→</span>
+              <input type="text" id="yirTo" value="2027" inputmode="numeric" style="min-width:0">
+            </div>
+            <div class="row"><label>副標</label><input type="text" id="yirSub" value="The Best is Yet to Come."></div>
+          </div>
+          <div id="yirPageFields">
+            <div class="row"><label>版型</label>
+              <div class="seg yseg" id="yirLayoutSeg">
+                <button data-v="auto" class="active">自動</button>
+                <button data-v="white">白底</button>
+                <button data-v="frame">細框</button>
+                <button data-v="full">滿版</button>
+              </div>
+            </div>
+            <div class="row"><label>說明文字</label><textarea id="yirCaption" rows="2" placeholder="例如：A perfect morning in Kyoto."></textarea></div>
+            <div class="row" id="rowYirPos"><label>文字位置</label>
+              <div class="seg yseg" id="yirPosSeg">
+                <button data-v="auto" class="active">自動</button>
+                <button data-v="top">上</button>
+                <button data-v="middle">中</button>
+                <button data-v="bottom">下</button>
+              </div>
+            </div>
+            <div class="row" id="rowYirAlign"><label>對齊</label>
+              <div class="seg yseg" id="yirAlignSeg">
+                <button data-v="left">左</button>
+                <button data-v="center" class="active">中</button>
+                <button data-v="right">右</button>
+              </div>
+            </div>
+          </div>
+          <div class="row"><label>文字大小</label><input type="range" id="yirSize" min="0.6" max="1.8" step="0.05" value="1"></div>
         </div>
       </div>
       <div class="row" id="rowInsetSize" style="margin-top:10px">
@@ -342,6 +409,10 @@
         </div>
         <div class="btns"><button class="btn primary" id="reelMake" disabled>製作影片</button></div>
         <div class="note">輸出 MP4（H.264、30fps、8.13 秒、無聲）。每張都從原始照片重新繪製，全程在你的裝置上處理，照片不會上傳。音樂請在 Instagram 發佈時加上。</div>
+      </div>
+      <div id="yirExport" style="display:none">
+        <div class="btns"><button class="btn primary" id="yirMake" disabled>製作輪播圖</button></div>
+        <div class="note" id="yirExportNote">每頁都從原始照片重新繪製，解析度依照片自動決定（最高 3024 寬），照片不會上傳。做好後按「儲存」，手機會開分享面板，選「儲存影像」就會一次存進相簿。</div>
       </div>
       <div id="photoExport">
       <div class="btns">
@@ -422,6 +493,7 @@
   // effective canvas ratio (height / width)
   function getRatio() {
     if (state.mode === 'reel') return 16 / 9;
+    if (state.mode === 'yir') return yir.ratio;
     if (state.ratioMode === 'auto') {
       const img = autoRatioImg();
       if (img) return img.naturalHeight / img.naturalWidth;
@@ -1117,6 +1189,366 @@
     });
   }
 
+  // ---------- Year in Review carousel ----------
+
+  const YIR_MAX = 20;
+  const yir = {
+    pages: [], cur: 0, ratio: 4 / 3, loading: 0, busy: false, blobs: null, size: 1,
+    cover: { title: 'Moments from', from: '2026', to: '2027', sub: 'The Best is Yet to Come.' },
+  };
+  const YIR_SERIF = '"Newsreader", "Noto Serif JP", "Songti TC", "PMingLiU", serif';
+
+  function yirLayout(p, i) {
+    if (i === 0) return 'cover';
+    if (p.layout !== 'auto') return p.layout;
+    if (p.w > p.h * 1.05) return 'white';
+    // portraits alternate between thin frame and full bleed
+    let k = 0;
+    for (let j = 1; j < i; j++) { const q = yir.pages[j]; if (q.layout === 'auto' && !(q.w > q.h * 1.05)) k++; }
+    return k % 2 ? 'full' : 'frame';
+  }
+
+  // where the photo sits on a W x H page
+  function yirPhotoBox(p, i, W, H) {
+    const lay = yirLayout(p, i);
+    if (lay === 'white') {
+      const a = Math.min(1.8, Math.max(0.75, p.w / p.h));
+      let bw = W * 0.95, bh = bw / a;
+      const maxH = H * 0.66;
+      if (bh > maxH) { bh = maxH; bw = bh * a; }
+      return { x: (W - bw) / 2, y: (H - bh) / 2 - H * 0.012, w: bw, h: bh, lay };
+    }
+    if (lay === 'frame') { const m = W * 0.022; return { x: m, y: m, w: W - 2 * m, h: H - 2 * m, lay }; }
+    return { x: 0, y: 0, w: W, h: H, lay };
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    const out = [];
+    for (const para of String(text).split('\n')) {
+      // split into words, but let CJK characters break anywhere
+      const toks = para.match(/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]|[^\s\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]+|\s+/g) || [''];
+      let line = '';
+      for (const t of toks) {
+        const test = line + t;
+        if (line && ctx.measureText(test).width > maxW && t.trim()) { out.push(line.trimEnd()); line = t.trimStart(); }
+        else line = test;
+      }
+      out.push(line.trim());
+    }
+    return out;
+  }
+
+  function drawYirCaption(ctx, W, H, p, box) {
+    const txt = (p.caption || '').trim();
+    if (!txt) return;
+    const fs = W * 0.03 * yir.size;
+    ctx.save();
+    ctx.font = `400 ${fs}px ${YIR_SERIF}`;
+    ctx.textBaseline = 'alphabetic';
+    const lh = fs * 1.28;
+    if (box.lay === 'white') {
+      const lines = wrapLines(ctx, txt, box.w);
+      ctx.fillStyle = '#1b1b1b';
+      ctx.textAlign = 'right';
+      lines.forEach((l, k) => ctx.fillText(l, box.x + box.w, box.y + box.h + fs * 1.35 + k * lh));
+      ctx.restore();
+      return;
+    }
+    const lines = wrapLines(ctx, txt, W * 0.62);
+    const pos = p.pos !== 'auto' ? p.pos : (box.lay === 'frame' ? 'top' : 'bottom');
+    const blockH = (lines.length - 1) * lh;
+    const y0 = pos === 'top' ? H * 0.085 + fs : pos === 'middle' ? H * 0.5 - blockH / 2 : H * 0.885 - blockH;
+    const x = p.align === 'left' ? W * 0.08 : p.align === 'right' ? W * 0.92 : W / 2;
+    ctx.textAlign = p.align;
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = fs * 0.35;
+    lines.forEach((l, k) => ctx.fillText(l, x, y0 + k * lh));
+    ctx.restore();
+  }
+
+  function drawYirCover(ctx, W, H) {
+    const c = yir.cover, k = yir.size;
+    const from = c.from || '', to = c.to || '';
+    let pre = 0;
+    while (pre < from.length && pre < to.length && from[pre] === to[pre]) pre++;
+    const prefix = to.slice(0, pre) || from.slice(0, pre);
+    const oldS = from.slice(pre), newS = to.slice(pre);
+    const fsT = W * 0.05 * k, fsY = W * 0.19 * k, fsS = W * 0.03 * k;
+    ctx.save();
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `400 ${fsY}px ${YIR_SERIF}`;
+    const wPre = ctx.measureText(prefix).width;
+    const wRoll = Math.max(ctx.measureText(oldS).width, ctx.measureText(newS).width);
+    const yearW = wPre + wRoll;
+    ctx.font = `400 ${fsT}px ${YIR_SERIF}`;
+    const blockW = Math.max(yearW, ctx.measureText(c.title || '').width);
+    const x0 = (W - blockW) / 2;
+    const yb = H * 0.44;   // year baseline
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,0.28)';
+    ctx.shadowBlur = W * 0.012;
+    if (c.title) { ctx.textAlign = 'left'; ctx.fillText(c.title, x0, yb - fsY * 0.86); }
+    if (c.sub) { ctx.font = `400 ${fsS}px ${YIR_SERIF}`; ctx.fillText(c.sub, x0, yb + fsS * 1.55); }
+    ctx.font = `400 ${fsY}px ${YIR_SERIF}`;
+    if (prefix) ctx.fillText(prefix, x0, yb);
+    ctx.shadowColor = 'transparent';
+    // odometer: old digits rolled up (fading out the top), new digits rolled in below (fading the bottom)
+    if (oldS || newS) {
+      const top = yb - fsY * 1.2, bot = yb + fsY * 0.75;
+      const cw = Math.ceil(wRoll + fsY * 0.2), ch = Math.ceil(bot - top);
+      const off = document.createElement('canvas');
+      off.width = cw; off.height = ch;
+      const o = off.getContext('2d');
+      o.font = `400 ${fsY}px ${YIR_SERIF}`;
+      o.textBaseline = 'alphabetic';
+      o.fillStyle = '#fff';
+      if (oldS) o.fillText(oldS, 0, yb - fsY * 0.42 - top);
+      if (newS) o.fillText(newS, 0, yb + fsY * 0.6 - top);
+      o.globalCompositeOperation = 'destination-in';
+      const g = o.createLinearGradient(0, 0, 0, ch);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.32, 'rgba(0,0,0,0.95)');
+      g.addColorStop(0.62, 'rgba(0,0,0,1)');
+      g.addColorStop(1, 'rgba(0,0,0,0.08)');
+      o.fillStyle = g;
+      o.fillRect(0, 0, cw, ch);
+      ctx.shadowColor = 'rgba(0,0,0,0.22)';
+      ctx.shadowBlur = W * 0.01;
+      ctx.drawImage(off, x0 + wPre, top);
+      off.width = 0; off.height = 0;
+    }
+    ctx.restore();
+  }
+
+  function drawYirPage(ctx, W, H, src, p, i) {
+    if (!src) {
+      ctx.fillStyle = '#1d1d24';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = `${Math.round(W * 0.045)}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('選擇多張照片開始', W / 2, H / 2);
+      return;
+    }
+    const box = yirPhotoBox(p, i, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, H);
+    const c = coverCrop(src, box.w, box.h, p.panX, p.panY);
+    drawImageHQ(ctx, src, c.sx, c.sy, c.sw, c.sh, box.x, box.y, box.w, box.h);
+    if (box.lay === 'cover') drawYirCover(ctx, W, H);
+    else drawYirCaption(ctx, W, H, p, box);
+  }
+
+  function updateYirInfo() {
+    const n = yir.pages.length;
+    let txt = '尚未選擇照片';
+    if (yir.loading) txt = `讀取照片中…剩 ${yir.loading} 張`;
+    else if (n) txt = `第 ${yir.cur + 1} / ${n} 頁 · 輸出 ${yirExportWidth()} × ${Math.round(yirExportWidth() * yir.ratio)} px`;
+    resinfo.textContent = txt;
+    document.getElementById('yirCount').textContent = yir.loading ? `讀取中…剩 ${yir.loading} 張`
+      : n ? `已選 ${n} / ${YIR_MAX} 張，點擊可再加` : '最多 20 張，第一張當封面';
+    const mk = document.getElementById('yirMake');
+    mk.disabled = yir.busy || yir.loading > 0 || !n;
+    if (!yir.busy) mk.textContent = yir.blobs ? `儲存 ${yir.blobs.length} 張` : '製作輪播圖';
+  }
+
+  // page width at which every photo is drawn at (or above) its native resolution
+  function yirExportWidth() {
+    let need = 1080;
+    yir.pages.forEach((p, i) => {
+      const b = yirPhotoBox(p, i, 1, yir.ratio);
+      const need1 = (p.w / p.h > b.w / b.h) ? p.h / b.h : p.w / b.w;
+      need = Math.max(need, need1);
+    });
+    return Math.min(3024, Math.round(need / 2) * 2);
+  }
+
+  function yirThumb(i) {
+    const p = yir.pages[i];
+    const c = document.createElement('canvas');
+    c.width = 120; c.height = Math.round(120 * yir.ratio);
+    drawYirPage(c.getContext('2d'), c.width, c.height, p.small, p, i);
+    return c;
+  }
+
+  function yirRefreshThumb(i) {
+    const el = document.getElementById('yirThumbs').children[i];
+    if (!el) return;
+    el.replaceChild(yirThumb(i), el.querySelector('canvas'));
+  }
+
+  function yirThumbs() {
+    const box = document.getElementById('yirThumbs');
+    box.textContent = '';
+    yir.pages.forEach((p, i) => {
+      const d = document.createElement('div');
+      d.className = 'rth' + (i === yir.cur ? ' on' : '');
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '×';
+      x.setAttribute('aria-label', `移除第 ${i + 1} 頁`);
+      x.addEventListener('click', e => {
+        e.stopPropagation();
+        yir.pages.splice(yir.pages.indexOf(p), 1);
+        yir.cur = Math.min(yir.cur, Math.max(0, yir.pages.length - 1));
+        yirChanged();
+      });
+      d.addEventListener('click', () => { yir.cur = yir.pages.indexOf(p); yirSelect(); });
+      d.append(yirThumb(i), x);
+      box.append(d);
+    });
+    yirEditor();
+  }
+
+  function setSeg(id, val) {
+    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('active', b.dataset.v === val));
+  }
+
+  function yirEditor() {
+    const p = yir.pages[yir.cur];
+    document.getElementById('yirEditor').style.display = p ? '' : 'none';
+    if (!p) return;
+    const cover = yir.cur === 0;
+    document.getElementById('yirPageTitle').textContent = cover ? '第 1 頁（封面）' : `第 ${yir.cur + 1} 頁`;
+    document.getElementById('yirCoverFields').style.display = cover ? '' : 'none';
+    document.getElementById('yirPageFields').style.display = cover ? 'none' : '';
+    document.getElementById('yirLeft').disabled = yir.cur === 0;
+    document.getElementById('yirRight').disabled = yir.cur >= yir.pages.length - 1;
+    if (!cover) {
+      setSeg('yirLayoutSeg', p.layout);
+      setSeg('yirPosSeg', p.pos);
+      setSeg('yirAlignSeg', p.align);
+      document.getElementById('yirCaption').value = p.caption;
+      const overlay = yirLayout(p, yir.cur) !== 'white';
+      document.getElementById('rowYirPos').style.display = overlay ? '' : 'none';
+      document.getElementById('rowYirAlign').style.display = overlay ? '' : 'none';
+    }
+  }
+
+  function yirSelect() {
+    [...document.getElementById('yirThumbs').children].forEach((el, i) => el.classList.toggle('on', i === yir.cur));
+    yirEditor();
+    schedule();
+  }
+
+  // any edit: drop already-made files; full=true rebuilds every thumbnail (layouts can shift)
+  function yirChanged(onlyCurrent) {
+    yir.blobs = null;
+    if (onlyCurrent) yirRefreshThumb(yir.cur); else yirThumbs();
+    schedule();
+  }
+
+  async function yirAdd(files) {
+    files = [...files];
+    const room = YIR_MAX - yir.pages.length - yir.loading;
+    const take = files.slice(0, Math.max(0, room));
+    const bad = [];
+    yir.loading += take.length; schedule();
+    for (const file of take) {
+      try {
+        const { img, release } = await reelLoadImage(file);
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const k = Math.min(1, 900 / Math.max(w, h));
+        const small = document.createElement('canvas');
+        small.width = Math.max(1, Math.round(w * k));
+        small.height = Math.max(1, Math.round(h * k));
+        const sc = small.getContext('2d');
+        sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = 'high';
+        sc.drawImage(img, 0, 0, small.width, small.height);
+        release();
+        yir.pages.push({ file, small, w, h, panX: 0.5, panY: 0.5, layout: 'auto', caption: '', pos: 'auto', align: 'center' });
+      } catch (e) { bad.push(file.name); }
+      yir.loading--; schedule();
+      await new Promise(r => setTimeout(r, 30));
+    }
+    yirChanged();
+    const msg = [];
+    if (files.length > take.length) msg.push(`最多 ${YIR_MAX} 張（IG 輪播上限），多出的 ${files.length - take.length} 張沒有加入。`);
+    if (bad.length) msg.push(`這些檔案無法讀取：${bad.join('、')}`);
+    if (msg.length) alert(msg.join('\n'));
+  }
+
+  async function yirMakeAll(onProgress) {
+    await Promise.all([
+      document.fonts.load(`400 40px "Newsreader"`), document.fonts.load(`500 40px "Newsreader"`),
+    ]).catch(() => {});
+    const W = yirExportWidth(), H = Math.round(W * yir.ratio);
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const out = [];
+    try {
+      for (let i = 0; i < yir.pages.length; i++) {
+        const p = yir.pages[i];
+        const { img, release } = await reelLoadImage(p.file);
+        drawYirPage(ctx, W, H, img, p, i);
+        release();
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
+        if (!blob) throw new Error('記憶體不足，請減少張數再試');
+        out.push(blob);
+        onProgress(i + 1, yir.pages.length);
+        await new Promise(r => setTimeout(r, 20));
+      }
+    } finally { canvas.width = 0; canvas.height = 0; }
+    return { blobs: out, W, H };
+  }
+
+  async function yirSave() {
+    const stamp = Date.now();
+    const files = yir.blobs.map((b, i) => new File([b], `kris_yir_${stamp}_${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' }));
+    if (isMobile && navigator.canShare && navigator.canShare({ files })) {
+      try { await navigator.share({ files }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    for (const f of files) {
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(f);
+      a.href = url; a.download = f.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }
+
+  function initYir() {
+    const $ = id => document.getElementById(id);
+    $('yirInput').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) yirAdd(f); });
+    const segV = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener('click', () => {
+      setSeg(id, b.dataset.v); fn(b.dataset.v);
+    }));
+    document.querySelectorAll('#yirRatioSeg button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#yirRatioSeg button').forEach(x => x.classList.toggle('active', x === b));
+      yir.ratio = parseFloat(b.dataset.r) === 1.25 ? 1.25 : 4 / 3;
+      yirChanged();
+    }));
+    const cur = () => yir.pages[yir.cur];
+    segV('yirLayoutSeg', v => { cur().layout = v; yirChanged(); });
+    segV('yirPosSeg', v => { cur().pos = v; yirChanged(true); });
+    segV('yirAlignSeg', v => { cur().align = v; yirChanged(true); });
+    $('yirCaption').addEventListener('input', e => { cur().caption = e.target.value; yirChanged(true); });
+    const cov = (id, key) => $(id).addEventListener('input', e => { yir.cover[key] = e.target.value; if (yir.pages.length) yirChanged(true); else schedule(); });
+    cov('yirTitle', 'title'); cov('yirFrom', 'from'); cov('yirTo', 'to'); cov('yirSub', 'sub');
+    $('yirSize').addEventListener('input', e => { yir.size = parseFloat(e.target.value); if (yir.pages.length) yirChanged(); });
+    const move = d => {
+      const i = yir.cur, j = i + d;
+      if (j < 0 || j >= yir.pages.length) return;
+      [yir.pages[i], yir.pages[j]] = [yir.pages[j], yir.pages[i]];
+      yir.cur = j; yirChanged();
+    };
+    $('yirLeft').addEventListener('click', () => move(-1));
+    $('yirRight').addEventListener('click', () => move(1));
+    $('yirMake').addEventListener('click', async () => {
+      if (yir.busy) return;
+      if (yir.blobs) { yirSave(); return; }   // second tap: iOS share sheet needs a fresh user gesture
+      const btn = $('yirMake');
+      yir.busy = true; btn.disabled = true; btn.textContent = '製作中…';
+      try {
+        const r = await yirMakeAll((k, n) => { btn.textContent = `製作中… ${k} / ${n}`; });
+        yir.blobs = r.blobs;
+        $('yirExportNote').textContent = `已完成 ${r.blobs.length} 張 · ${r.W}×${r.H} · 共 ${(r.blobs.reduce((a, b) => a + b.size, 0) / 1048576).toFixed(1)} MB。按「儲存」存進相簿；修改任何內容後需重新製作。`;
+      } catch (e) { alert('製作失敗：' + (e.message || e)); }
+      yir.busy = false; schedule();
+    });
+  }
+
   // ---------- rendering ----------
 
   function render(canvas, W, opts) {
@@ -1127,6 +1559,11 @@
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
 
+    if (state.mode === 'yir') {
+      const p = yir.pages[yir.cur];
+      drawYirPage(ctx, W, H, p ? p.small : null, p, yir.cur);
+      return;
+    }
     if (state.mode === 'reel') {
       const it = reel.items.length ? reel.items[reelShotAt(reel.frame) % reel.items.length] : null;
       drawReelFrame(ctx, W, H, it && it.small, it, reel.frame);
@@ -1333,6 +1770,7 @@
 
   function updateResInfo() {
     if (state.mode === 'reel') { updateReelInfo(); return; }
+    if (state.mode === 'yir') { updateYirInfo(); return; }
     const hasBg = activeBgSlots().some(s => state.slots[s].img);
     const w = exportWidth();
     const h = Math.round(w * getRatio());
@@ -1468,13 +1906,16 @@
     show('rowSwapFeather', m === 'faceswap');
     show('rowSwapColor', m === 'faceswap');
     show('rowSwapDemo', m === 'faceswap');
-    show('textGroupDefault', m !== 'seetake' && m !== 'faceswap' && m !== 'reel');
+    show('textGroupDefault', m !== 'seetake' && m !== 'faceswap' && m !== 'reel' && m !== 'yir');
+    show('yirPhotos', m === 'yir');
+    document.getElementById('textGroupDefault').closest('.card').style.display = m === 'yir' ? 'none' : '';
+    show('yirExport', m === 'yir');
     show('textGroupReel', m === 'reel');
     show('reelPhotos', m === 'reel');
     show('reelExport', m === 'reel');
-    show('photoExport', m !== 'reel');
-    show('rowRatio', m !== 'reel');
-    show('uploadsGrid', m !== 'reel');
+    show('photoExport', m !== 'reel' && m !== 'yir');
+    show('rowRatio', m !== 'reel' && m !== 'yir');
+    show('uploadsGrid', m !== 'reel' && m !== 'yir');
     show('textGroupSee', m === 'seetake');
     document.getElementById('uploadsGrid').classList.toggle('three', m === 'standout');
     document.querySelector('#upl-bgTop .lbl').textContent = m === 'double' ? '上方照片' : '背景照片';
@@ -1487,6 +1928,7 @@
       seetake: 'What I See / What I Take：上傳一張照片，用手<b>拖曳黃色框</b>移動位置、拉<b>四角</b>縮放，框住你想「拍下」的部分。框外拖曳可調整照片取景。框線預設國家地理黃，可自訂顏色。',
       faceswap: 'Face Swap：上傳「原圖」（要被換臉的照片）與「來源臉」（要換上去的臉），系統會在你的裝置上偵測兩張臉的特徵點、變形對位融合，輸出維持原圖解析度。照片不會上傳。<b>適合清晰正面、角度接近的臉</b>；側臉或遮擋效果有限。請確保你擁有照片並取得當事人同意。',
       reel: 'Fast Cut：選好照片就會自動剪成 30 個鏡頭的快剪影片，前段約每 0.1 秒換一張，後段放慢。<b>30 張最剛好</b>；不足會依序重複使用（14 張以上，慢速段就不會重複），最少 2 張。<b>點預覽</b>可播放／暫停，<b>拖曳預覽</b>可調整那張照片的取景，點縮圖可跳到該張。',
+      yir: 'Year in Review：仿年度回顧輪播貼文。一次選好照片（最多 20 張），第一張自動做成封面（年份 6→7 翻頁字），其餘依照片方向自動套版：橫圖放白底、直圖輪流用細白框與滿版。點縮圖選頁，可改版型與說明文字，<b>拖曳預覽</b>調整取景。',
       single: '單圖模式：一張背景照片加一張自選小圖。直接在預覽圖上<b>拖曳</b>：拖小圖移動位置，拖背景調整取景。',
     }[m];
   }
@@ -1610,6 +2052,13 @@
   preview.addEventListener('pointerdown', e => {
     e.preventDefault();
     const p = pointerFrac(e);
+    if (state.mode === 'yir') {
+      const pg = yir.pages[yir.cur];
+      if (!pg) return;
+      drag = { kind: 'yir', item: pg, lastX: e.clientX, lastY: e.clientY };
+      preview.setPointerCapture(e.pointerId);
+      return;
+    }
     if (state.mode === 'reel') {
       if (!reel.items.length) return;
       drag = { kind: 'reel', x0: e.clientX, y0: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: false, wasPlaying: reel.playing };
@@ -1641,6 +2090,19 @@
 
   preview.addEventListener('pointermove', e => {
     if (!drag) return;
+    if (drag.kind === 'yir') {
+      const it = drag.item, rect = preview.getBoundingClientRect();
+      const box = yirPhotoBox(it, yir.cur, rect.width, rect.height);
+      const c = coverCrop(it.small, box.w, box.h, it.panX, it.panY);
+      const slackX = it.small.width - c.sw, slackY = it.small.height - c.sh;
+      const clamp = v => Math.min(1, Math.max(0, v));
+      if (slackX > 1) it.panX = clamp(it.panX - (e.clientX - drag.lastX) / c.scale / slackX);
+      if (slackY > 1) it.panY = clamp(it.panY - (e.clientY - drag.lastY) / c.scale / slackY);
+      drag.lastX = e.clientX; drag.lastY = e.clientY;
+      drag.moved = true;
+      schedule();
+      return;
+    }
     if (drag.kind === 'reel') {
       if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
       drag.moved = true;
@@ -1700,6 +2162,7 @@
   });
 
   const endDrag = () => {
+    if (drag && drag.kind === 'yir' && drag.moved) { yirChanged(true); }
     if (drag && drag.kind === 'reel') {
       if (drag.moved) reelThumbs();
       else if (!drag.wasPlaying) reelPlay();
@@ -1714,6 +2177,7 @@
   window.addEventListener('resize', schedule);
 
   initReel();
+  initYir();
   applyModeUI();
   schedule();
   if (document.fonts && document.fonts.ready) {
@@ -1721,6 +2185,7 @@
       document.fonts.load('italic 500 64px "Playfair Display"'),
       document.fonts.load('500 20px "Noto Serif JP"', '秋色に包まれた'),
       document.fonts.load('600 16px "Montserrat"'),
+      document.fonts.load('400 40px "Newsreader"'),
     ]).then(schedule).catch(() => {});
     document.fonts.ready.then(schedule);
   }
